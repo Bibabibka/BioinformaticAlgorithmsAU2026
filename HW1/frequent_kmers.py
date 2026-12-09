@@ -1,26 +1,25 @@
 from neighbors import neighbors
-
-
-def reverse_complement(pattern: str) -> str:
-    s = list(pattern)
-    s = s[::-1]
-    compl = {"A": "T", "T": "A", "G": "C", "C": "G"}
-    s = [compl[i] for i in s]
-    return "".join(s)
+from reverse_complement import reverse_complement
 
 
 def frequent_words_with_mismatches_and_reverse_complements(
     text: str, k: int, d: int
-) -> list[str]:
+) -> set[str]:
     fr = {}
-    n = len(text)
-    for i in range(n - k + 1):
+    for i in range(len(text) - k + 1):
         word = text[i : i + k]
         for neighbor in neighbors(word, d):
             fr[neighbor] = fr.get(neighbor, 0) + 1
+
+    if not fr:
+        return set()
+
     res = {}
-    for word in fr:
-        rc_p = reverse_complement(word)
-        res[word] = fr[word] + fr.get(rc_p, 0)
+    for word, count in fr.items():
+        rc_word = reverse_complement(word)
+        score = count + fr.get(rc_word, 0)
+        res[word] = score
+        res[rc_word] = score
+
     max_res = max(res.values())
-    return [word for word, count in res.items() if count == max_res]
+    return {word for word, count in res.items() if count == max_res}
